@@ -7,7 +7,8 @@ import com.streamflix.model.Genre;
 import com.streamflix.service.ContentBasedRecommender;
 import com.streamflix.service.Recommendation;
 import com.streamflix.service.CollaborativeRecommender;
-
+import com.streamflix.ml.*;
+import java.util.List;
 import java.util.Map;
 
 public class Main {
@@ -50,6 +51,27 @@ public class Main {
         for (Recommendation r : cf.recommend(1, 5)) {
             System.out.printf("%-30s %s  pred=%.2f%n", r.getMovie().getTitle(), r.getMovie().getGenres(), r.getScore());
         }
-        
-    }
-} 
+        // --- Fase 3.1: muestras ---
+        System.out.println("\n--- Fase 3.1: muestras ---");
+        List<Sample> samples = new SampleBuilder(data).build();
+
+        long liked = samples.stream().filter(Sample::isLiked).count();
+        System.out.println("Muestras: " + samples.size());
+        System.out.printf("Le gustó: %d (%.1f%%)%n", liked, 100.0 * liked / samples.size());
+
+        Sample s = samples.get(0);
+        System.out.println("Muestra 0 -> usuario " + s.getUserId() + ", película " + s.getMovieId()
+                + ", liked=" + s.isLiked());
+        for (int i = 0; i < Sample.FEATURE_NAMES.length; i++) {
+            System.out.printf("  %s = %.2f%n", Sample.FEATURE_NAMES[i], s.getFeature(i));
+        }
+
+        // Promedio de afinidad: debería ser mayor en las que sí gustaron
+        double sumYes = 0, sumNo = 0;
+        for (Sample x : samples) {
+            if (x.isLiked()) sumYes += x.getFeature(4); else sumNo += x.getFeature(4);
+        }
+        System.out.printf("Afinidad media si gustó: %.2f | si no gustó: %.2f%n",
+                sumYes / liked, sumNo / (samples.size() - liked));
+         }
+    } 
