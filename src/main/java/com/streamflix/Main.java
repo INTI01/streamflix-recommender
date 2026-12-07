@@ -4,6 +4,8 @@ import com.streamflix.data.DataAnalyzer;
 import com.streamflix.data.DataGenerator;
 import com.streamflix.data.Dataset;
 import com.streamflix.model.Genre;
+import com.streamflix.service.ContentBasedRecommender;
+import com.streamflix.service.Recommendation;
 
 import java.util.Map;
 
@@ -37,5 +39,10 @@ public class Main {
         System.out.println("\n--- Correlaciones (Pearson) ---");
         System.out.printf("Popularidad vs puntaje promedio : %+.3f%n", analyzer.correlationPopularityVsAvgScore());
         System.out.printf("Puntaje vs fracción vista       : %+.3f%n", analyzer.correlationScoreVsWatchedFraction());
+        
+        ContentBasedRecommender cb = new ContentBasedRecommender(data);
+        for (Recommendation r : cb.recommend(1, 5)) {
+            System.out.printf("%-30s %s  %.3f%n", r.getMovie().getTitle(), r.getMovie().getGenres(), r.getScore());
+        }   
     }
-}
+} 
