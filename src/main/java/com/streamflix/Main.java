@@ -1,31 +1,41 @@
 package com.streamflix;
 
+import com.streamflix.data.DataAnalyzer;
+import com.streamflix.data.DataGenerator;
+import com.streamflix.data.Dataset;
 import com.streamflix.model.Genre;
-import com.streamflix.model.Movie;
-import com.streamflix.model.Rating;
-import com.streamflix.model.User;
 
-import java.util.Arrays;
+import java.util.Map;
 
 public class Main {
 
     public static void main(String[] args) {
-        Movie m1 = new Movie(1, "Noche Eterna", Arrays.asList(Genre.TERROR, Genre.DRAMA), 2019, 105, 0.82);
-        Movie m2 = new Movie(2, "Galaxia Perdida", Arrays.asList(Genre.CIENCIA_FICCION, Genre.ACCION), 2022, 130, 0.91);
-        User u1 = new User(1, "Ana", 28, "Perú");
-        Rating r1 = new Rating(u1.getId(), m1.getId(), 4.5, 100);
-        Rating r2 = new Rating(u1.getId(), m2.getId(), 3.0, 60);
+        Dataset data = new DataGenerator(42L).generate(); // semilla fija = datos reproducibles
+        DataAnalyzer analyzer = new DataAnalyzer(data);
 
-        System.out.println(m1);
-        System.out.println(m2);
-        System.out.println(u1);
-        System.out.println(r1);
-        System.out.println(r2);
+        System.out.println("=== DATASET STREAMFLIX ===");
+        System.out.println("Películas : " + data.getMovies().size());
+        System.out.println("Usuarios  : " + data.getUsers().size());
+        System.out.println("Ratings   : " + data.getRatings().size());
+        System.out.printf("Densidad  : %.1f%% de la matriz usuario-película%n",
+                100.0 * data.getRatings().size() / (data.getMovies().size() * data.getUsers().size()));
+        System.out.printf("Promedio global: %.2f%n", analyzer.globalAverageScore());
 
-        try {
-            new Rating(1, 1, 7.0, 10);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Validación OK -> " + e.getMessage());
+        System.out.println("\n--- Muestra ---");
+        System.out.println(data.getMovie(1));
+        System.out.println(data.getUser(1));
+        System.out.println("Ratings del usuario 1: " + data.getRatingsByUser(1).size());
+
+        System.out.println("\n--- Patrón 1: puntaje promedio por género ---");
+        for (Map.Entry<Genre, Double> e : analyzer.averageScoreByGenre().entrySet()) {
+            System.out.printf("%-16s %.2f%n", e.getKey(), e.getValue());
         }
+
+        System.out.println("\n--- Patrón 2: mejor género por grupo de edad ---");
+        analyzer.topGenreByAgeGroup().forEach((g, genre) -> System.out.printf("%-16s -> %s%n", g, genre));
+
+        System.out.println("\n--- Correlaciones (Pearson) ---");
+        System.out.printf("Popularidad vs puntaje promedio : %+.3f%n", analyzer.correlationPopularityVsAvgScore());
+        System.out.printf("Puntaje vs fracción vista       : %+.3f%n", analyzer.correlationScoreVsWatchedFraction());
     }
 }
