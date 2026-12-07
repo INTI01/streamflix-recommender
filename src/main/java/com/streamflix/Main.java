@@ -6,6 +6,7 @@ import com.streamflix.data.Dataset;
 import com.streamflix.model.Genre;
 import com.streamflix.service.ContentBasedRecommender;
 import com.streamflix.service.Recommendation;
+import com.streamflix.service.CollaborativeRecommender;
 
 import java.util.Map;
 
@@ -43,6 +44,12 @@ public class Main {
         ContentBasedRecommender cb = new ContentBasedRecommender(data);
         for (Recommendation r : cb.recommend(1, 5)) {
             System.out.printf("%-30s %s  %.3f%n", r.getMovie().getTitle(), r.getMovie().getGenres(), r.getScore());
-        }   
+        }
+        
+        CollaborativeRecommender cf = new CollaborativeRecommender(data);
+        for (Recommendation r : cf.recommend(1, 5)) {
+            System.out.printf("%-30s %s  pred=%.2f%n", r.getMovie().getTitle(), r.getMovie().getGenres(), r.getScore());
+        }
+        
     }
 } 
