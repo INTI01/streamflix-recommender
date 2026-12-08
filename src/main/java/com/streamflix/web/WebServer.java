@@ -20,6 +20,7 @@ public class WebServer {
                 ctx.contentType("application/json");
                 ctx.result(healthJson());
             });
+            new ReadApi(data).register(config);
         });
         app.start(port);
     }
