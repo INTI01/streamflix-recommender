@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFlix — Recomendador IA</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="brand">
+            <span class="logo-badge">SF</span>
+            <div>
+                <h1>StreamFlix</h1>
+                <p class="subtitle">Motor Híbrido de Recomendación &amp; Árbol de Decisión</p>
+            </div>
+        </div>
+
+        <div class="user-picker">
+            <label for="userSelect">Perfil activo:</label>
+            <select id="userSelect"></select>
+            <span id="userMeta" class="user-meta"></span>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Banner Hero + Simulador de Árbol de Decisión -->
+        <section class="hero-panel">
+            <div class="hero-copy">
+                <span class="pill-ai">DecisionTree • maxDepth = 4 (Accuracy 82.8%)</span>
+                <h2>¿Le gustará esta película al usuario?</h2>
+                <p>Selecciona cualquier título del catálogo (visto o no visto) para evaluar la probabilidad de agrado según edad, año, duración, popularidad y afinidad de género.</p>
+                
+                <div class="predict-controls">
+                    <select id="movieSelect"></select>
+                    <button id="predictBtn" class="btn-primary">Evaluar con Árbol</button>
+                </div>
+            </div>
+
+            <div id="predictionCard" class="prediction-card">
+                <div class="pred-header">
+                    <span class="pred-label">Predicción del modelo</span>
+                    <span id="watchedBadge" class="badge hidden">Ya vista</span>
+                </div>
+                <h3 id="predMovieTitle">—</h3>
+                <div class="pred-result">
+                    <span id="predVerdict" class="verdict">—</span>
+                    <span id="predProb" class="prob">—</span>
+                </div>
+                <div class="prob-bar-bg">
+                    <div id="probBarFill" class="prob-bar-fill" style="width: 0%;"></div>
+                </div>
+                <p id="predUserDetail" class="pred-footnote">Selecciona un usuario y una película.</p>
+            </div>
+        </section>
+
+        <!-- Carrusel 1: Filtrado Colaborativo (escala 1.0 - 5.0) -->
+        <section class="carousel-section">
+            <div class="section-header">
+                <div>
+                    <h2>Usuarios como tú <span class="tag-collab">Colaborativo • Escala 1–5 ★</span></h2>
+                    <p class="section-desc">Predicción de puntaje por similitud coseno entre vecinos (k = 10, MAE = 0.572)</p>
+                </div>
+            </div>
+            <div id="collabRow" class="movie-row"></div>
+        </section>
+
+        <!-- Carrusel 2: Basado en Contenido (escala 0.0 - 1.0) -->
+        <section class="carousel-section">
+            <div class="section-header">
+                <div>
+                    <h2>Por tus gustos <span class="tag-content">Contenido • Afinidad 0–100%</span></h2>
+                    <p class="section-desc">Coincidencia directa con los géneros favoritos del historial del usuario</p>
+                </div>
+            </div>
+            <div id="contentRow" class="movie-row"></div>
+        </section>
+
+        <!-- Historial del Usuario -->
+        <section class="carousel-section">
+            <div class="section-header">
+                <div>
+                    <h2>Historial calificado <span id="ratingsCount" class="tag-neutral">0 películas</span></h2>
+                    <p class="section-desc">Películas ya vistas que alimentan el perfil del usuario</p>
+                </div>
+            </div>
+            <div id="historyRow" class="movie-row"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

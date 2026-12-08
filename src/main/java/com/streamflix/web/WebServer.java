@@ -2,6 +2,7 @@ package com.streamflix.web;
 
 import com.streamflix.data.Dataset;
 import io.javalin.Javalin;
+import io.javalin.http.staticfiles.Location;
 
 public class WebServer {
 
@@ -16,6 +17,12 @@ public class WebServer {
 
     public void start() {
         app = Javalin.create(config -> {
+            config.staticFiles.add(staticFiles -> {
+                staticFiles.hostedPath = "/";
+                staticFiles.directory = "/public";
+                staticFiles.location = Location.CLASSPATH;
+            });
+
             config.routes.get("/api/health", ctx -> {
                 ctx.contentType("application/json");
                 ctx.result(healthJson());
