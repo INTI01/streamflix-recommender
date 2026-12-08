@@ -9,6 +9,7 @@ import com.streamflix.service.Recommendation;
 import com.streamflix.service.CollaborativeRecommender;
 import com.streamflix.ml.*;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 
 public class Main {
@@ -73,5 +74,24 @@ public class Main {
         }
         System.out.printf("Afinidad media si gustó: %.2f | si no gustó: %.2f%n",
                 sumYes / liked, sumNo / (samples.size() - liked));
-         }
+         
+        // --- Fase 3.2: Gini y mejor división ---
+        System.out.println("\n--- Fase 3.2: Gini y mejor división ---");
+        System.out.printf("Gini de todas las muestras: %.4f%n", SplitFinder.gini(samples));
+
+        Split best = SplitFinder.findBestSplit(samples);
+        System.out.println("Mejor división: " + best);
+
+        List<Sample> left = new ArrayList<>();
+        List<Sample> right = new ArrayList<>();
+        for (Sample sample : samples) {
+            if (best.goesLeft(sample)) left.add(sample); else right.add(sample);
+        }
+        System.out.printf("Izquierda: %d muestras, Gini %.4f%n", left.size(), SplitFinder.gini(left));
+        System.out.printf("Derecha:   %d muestras, Gini %.4f%n", right.size(), SplitFinder.gini(right));
+
+        // Casos borde
+        System.out.println("Gini lista vacía: " + SplitFinder.gini(new ArrayList<>()));
+        System.out.println("Split con 1 muestra: " + SplitFinder.findBestSplit(samples.subList(0, 1)));
     } 
+} 
