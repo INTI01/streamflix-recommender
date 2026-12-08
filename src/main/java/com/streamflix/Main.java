@@ -223,5 +223,11 @@ public class Main {
         ClassificationReport finalReport = new ClassificationReport(finalTree, test);
         System.out.println("-- Resultado final en prueba (maxDepth=" + bestDepth + ") --");
         System.out.println(finalReport.toText());
+        
+         // ---- Subfase 4.4: error del recomendador colaborativo ----
+        System.out.println();
+        RatingErrorEvaluator errors = new RatingErrorEvaluator(
+                split.getTrainData(), split.getTestRatings(), 10);
+        System.out.println(errors.toText());
     } 
 }
