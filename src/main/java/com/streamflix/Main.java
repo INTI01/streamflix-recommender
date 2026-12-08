@@ -179,5 +179,22 @@ public class Main {
         boolean same = again.getTestRatings().get(0).getUserId() == split.getTestRatings().get(0).getUserId()
                 && again.getTestRatings().get(0).getMovieId() == split.getTestRatings().get(0).getMovieId();
         System.out.println("Misma separación con la misma semilla: " + same);
+        
+        // ---- Subfase 4.2: métricas de clasificación ----
+        System.out.println();
+        System.out.printf("Línea base en prueba (decir siempre \"gusta\"): %.1f%%%n",
+                100.0 * countLiked(test) / test.size());
+
+        depths = new int[]{1, 3, 5, 8};
+        for (int depth : depths) {
+            DecisionTree t = new DecisionTree(depth, 10);
+            t.fit(train);
+            ClassificationReport onTrain = new ClassificationReport(t, train);
+            ClassificationReport onTest = new ClassificationReport(t, test);
+            System.out.printf("%nmaxDepth=%d | accuracy entrenamiento %.1f%% vs prueba %.1f%%%n",
+                    depth, 100 * onTrain.accuracy(), 100 * onTest.accuracy());
+            System.out.println("-- Prueba --");
+            System.out.println(onTest.toText());
+        }
     } 
 }
