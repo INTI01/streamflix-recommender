@@ -93,5 +93,28 @@ public class Main {
         // Casos borde
         System.out.println("Gini lista vacía: " + SplitFinder.gini(new ArrayList<>()));
         System.out.println("Split con 1 muestra: " + SplitFinder.findBestSplit(samples.subList(0, 1)));
+        
+        // --- Fase 3.3: construcción recursiva ---
+        System.out.println("\n--- Fase 3.3: construcción recursiva ---");
+        int[] depths = {1, 3, 5, 8};
+        for (int d : depths) {
+            DecisionTree tree = new DecisionTree(d, 10);
+            tree.fit(samples);
+            TreeNode root = tree.getRoot();
+            System.out.printf("maxDepth=%d -> nodos=%d, hojas=%d, profundidad=%d, muestras en hojas=%d%n",
+                    d, root.countNodes(), root.countLeaves(), root.depth(), root.leafSampleCount());
+        }
+
+        // La raíz debe coincidir con la mejor división de 3.2
+        DecisionTree t3 = new DecisionTree(3, 10);
+        t3.fit(samples);
+        System.out.println("Raíz: " + t3.getRoot().getSplit());
+
+        // Casos borde
+        try {
+            new DecisionTree(3, 10).fit(new ArrayList<>());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Lista vacía rechazada: " + e.getMessage());
+        }
     } 
 } 
