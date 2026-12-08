@@ -196,5 +196,32 @@ public class Main {
             System.out.println("-- Prueba --");
             System.out.println(onTest.toText());
         }
+        // ---- Subfase 4.3: selección de maxDepth con validación cruzada ----
+        System.out.println();
+        CrossValidator cv = new CrossValidator(split.getTrainData(), split.getTrainRatings(), 5, 42L);
+
+        int bestDepth = -1;
+        double bestMean = -1.0;
+        System.out.println("maxDepth | entrenamiento | validación (media +- desv)");
+        for (int depth = 1; depth <= 8; depth++) {
+            double[] tr = cv.trainingAccuracies(depth, 10);
+            double[] va = cv.validationAccuracies(depth, 10);
+            double validationMean = CrossValidator.mean(va);
+            System.out.printf("%8d | %12.1f%% | %.1f%% +- %.1f%n", depth,
+                    100 * CrossValidator.mean(tr), 100 * validationMean,
+                    100 * CrossValidator.stdDev(va));
+            if (validationMean > bestMean) { // estricto: en empate gana la profundidad menor
+                bestMean = validationMean;
+                bestDepth = depth;
+            }
+        }
+        System.out.println("maxDepth elegido: " + bestDepth);
+
+        // Única medición sobre prueba: árbol final entrenado con los 975 ratings
+        DecisionTree finalTree = new DecisionTree(bestDepth, 10);
+        finalTree.fit(train);
+        ClassificationReport finalReport = new ClassificationReport(finalTree, test);
+        System.out.println("-- Resultado final en prueba (maxDepth=" + bestDepth + ") --");
+        System.out.println(finalReport.toText());
     } 
 }
