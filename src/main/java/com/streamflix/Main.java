@@ -116,5 +116,32 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println("Lista vacía rechazada: " + e.getMessage());
         }
+        
+        // --- Fase 3.4: predicción e impresión ---
+        System.out.println("\n--- Fase 3.4: predicción e impresión ---");
+        DecisionTree tree = new DecisionTree(3, 10);
+        tree.fit(samples);
+        System.out.println("Árbol (maxDepth=3):");
+        System.out.print(tree.toText());
+
+        // Precisión sobre las muestras de entrenamiento, por profundidad
+        for (int d : depths) {
+            DecisionTree t = new DecisionTree(d, 10);
+            t.fit(samples);
+            System.out.printf("maxDepth=%d -> precisión (entrenamiento) = %.1f%%%n", d, 100 * t.accuracy(samples));
+        }
+
+        // Predicción individual
+        s = samples.get(0);
+        System.out.printf("Muestra 0 (real liked=%b): predice %b, prob=%.2f%n",
+                s.isLiked(), tree.predict(s), tree.predictProbability(s));
+
+        // Caso borde
+        try {
+            new DecisionTree(3, 10).predict(s);
+        } catch (IllegalStateException e) {
+            System.out.println("Sin entrenar rechazado: " + e.getMessage());
+        }
+        
     } 
 } 
