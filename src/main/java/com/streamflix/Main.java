@@ -4,17 +4,27 @@ import com.streamflix.data.DataAnalyzer;
 import com.streamflix.data.DataGenerator;
 import com.streamflix.data.Dataset;
 import com.streamflix.model.Genre;
+import com.streamflix.model.Rating;
 import com.streamflix.service.ContentBasedRecommender;
 import com.streamflix.service.Recommendation;
 import com.streamflix.service.CollaborativeRecommender;
 import com.streamflix.ml.*;
 import java.util.List;
 import java.util.ArrayList;
+
 import java.util.Map;
 
 public class Main {
+    
+    private static int countLiked(List<Sample> samples) {
+        int n = 0;
+        for (Sample s : samples) if (s.isLiked()) n++;
+        return n;
+    }
 
     public static void main(String[] args) {
+        
+        
         Dataset data = new DataGenerator(42L).generate(); // semilla fija = datos reproducibles
         DataAnalyzer analyzer = new DataAnalyzer(data);
 
@@ -142,6 +152,32 @@ public class Main {
         } catch (IllegalStateException e) {
             System.out.println("Sin entrenar rechazado: " + e.getMessage());
         }
-        
+         // ---- Subfase 4.1: separación entrenamiento/prueba ----
+        Dataset full = new DataGenerator(42L).generate();
+        DatasetSplit split = new DatasetSplit(full, 0.20, 42L);
+
+        List<Sample> train = new SampleBuilder(split.getTrainData()).build();
+        List<Sample> test = new SampleBuilder(split.getTrainData()).build(split.getTestRatings());
+
+        System.out.println("Ratings totales: " + full.getRatings().size());
+        System.out.println("Entrenamiento: " + train.size() + " muestras, "
+                + String.format("%.1f%%", 100.0 * countLiked(train) / train.size()) + " le gustó");
+        System.out.println("Prueba: " + test.size() + " muestras, "
+                + String.format("%.1f%%", 100.0 * countLiked(test) / test.size()) + " le gustó");
+
+        // Verificación 1: ningún rating de prueba está en el dataset de entrenamiento
+        int leaks = 0;
+        for (Rating r : split.getTestRatings()) {
+            for (Rating t : split.getTrainData().getRatingsByUser(r.getUserId())) {
+                if (t.getMovieId() == r.getMovieId()) leaks++;
+            }
+        }
+        System.out.println("Ratings de prueba presentes en entrenamiento: " + leaks + " (esperado 0)");
+
+        // Verificación 2: la separación es reproducible
+        DatasetSplit again = new DatasetSplit(full, 0.20, 42L);
+        boolean same = again.getTestRatings().get(0).getUserId() == split.getTestRatings().get(0).getUserId()
+                && again.getTestRatings().get(0).getMovieId() == split.getTestRatings().get(0).getMovieId();
+        System.out.println("Misma separación con la misma semilla: " + same);
     } 
-} 
+}

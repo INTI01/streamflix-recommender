@@ -24,9 +24,18 @@ public class SampleBuilder {
         this.data = data;
     }
 
+/** Una muestra por cada rating del dataset (comportamiento de la Fase 3). */
     public List<Sample> build() {
+        return build(data.getRatings());
+    }
+
+    /**
+     * Una muestra por cada rating de 'targets'. La afinidad se calcula SOLO con
+     * los ratings del Dataset recibido en el constructor (usar el de entrenamiento).
+     */
+    public List<Sample> build(List<Rating> targets) {
         List<Sample> samples = new ArrayList<>();
-        for (Rating rating : data.getRatings()) {
+        for (Rating rating : targets) {
             User user = data.getUser(rating.getUserId());
             Movie movie = data.getMovie(rating.getMovieId());
             double[] features = {
