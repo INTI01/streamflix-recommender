@@ -21,6 +21,7 @@ public class WebServer {
                 ctx.result(healthJson());
             });
             new ReadApi(data).register(config);
+            new RecommendApi(data).register(config);
         });
         app.start(port);
     }
