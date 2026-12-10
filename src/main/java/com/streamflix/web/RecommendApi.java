@@ -11,7 +11,6 @@ import com.streamflix.service.CollaborativeRecommender;
 import com.streamflix.service.ContentBasedRecommender;
 import com.streamflix.service.Recommendation;
 import io.javalin.config.JavalinConfig;
-import io.javalin.http.Context;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,15 +22,20 @@ public class RecommendApi {
     private final ContentBasedRecommender contentRecommender;
     private final CollaborativeRecommender collaborativeRecommender;
     private final SampleBuilder sampleBuilder;
-    private final DecisionTree tree;
+    private volatile DecisionTree tree;
 
     public RecommendApi(Dataset data) {
         this.data = data;
         this.contentRecommender = new ContentBasedRecommender(data);
         this.collaborativeRecommender = new CollaborativeRecommender(data);
         this.sampleBuilder = new SampleBuilder(data);
-        this.tree = new DecisionTree(4, 10);
-        this.tree.fit(this.sampleBuilder.build());
+        retrain();
+    }
+
+    public synchronized void retrain() {
+        DecisionTree freshTree = new DecisionTree(4, 10);
+        freshTree.fit(this.sampleBuilder.build());
+        this.tree = freshTree;
     }
 
     public void register(JavalinConfig config) {
@@ -115,8 +119,9 @@ public class RecommendApi {
 
             Rating probe = new Rating(userId, movieId, 3.0, 0);
             Sample sample = sampleBuilder.build(List.of(probe)).get(0);
-            boolean liked = tree.predict(sample);
-            double prob = Math.round(tree.predictProbability(sample) * 1000.0) / 1000.0;
+            DecisionTree currentTree = this.tree;
+            boolean liked = currentTree.predict(sample);
+            double prob = Math.round(currentTree.predictProbability(sample) * 1000.0) / 1000.0;
 
             ctx.json(new PredictionView(
                     userId, user.getName(), movieId, movie.getTitle(),

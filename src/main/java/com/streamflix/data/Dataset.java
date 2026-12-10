@@ -27,10 +27,31 @@ public class Dataset {
         this.ratings = new ArrayList<>(ratings);
         for (Movie m : movies) movieById.put(m.getId(), m);
         for (User u : users) userById.put(u.getId(), u);
+        rebuildIndexes();
+    }
+
+    private void rebuildIndexes() {
+        ratingsByUser.clear();
+        ratingsByMovie.clear();
         for (Rating r : ratings) {
             ratingsByUser.computeIfAbsent(r.getUserId(), k -> new ArrayList<>()).add(r);
             ratingsByMovie.computeIfAbsent(r.getMovieId(), k -> new ArrayList<>()).add(r);
         }
+    }
+
+   public synchronized void addOrUpdateRating(Rating rating) {
+        for (int i = 0; i < ratings.size(); i++) {
+            Rating existing = ratings.get(i);
+            if (existing.getUserId() == rating.getUserId()
+                    && existing.getMovieId() == rating.getMovieId()) {
+                ratings.remove(i);
+                ratings.add(rating);
+                rebuildIndexes();
+                return;
+            }
+        }
+        ratings.add(rating);
+        rebuildIndexes();
     }
 
     public List<Movie> getMovies() { return Collections.unmodifiableList(movies); }

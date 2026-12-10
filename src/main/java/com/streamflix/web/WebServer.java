@@ -27,8 +27,11 @@ public class WebServer {
                 ctx.contentType("application/json");
                 ctx.result(healthJson());
             });
+            StreamingStore store = new StreamingStore(data);
+            RecommendApi recommendApi = new RecommendApi(data);
+            new AuthAndWatchApi(data, store, recommendApi).register(config);
             new ReadApi(data).register(config);
-            new RecommendApi(data).register(config);
+            recommendApi.register(config);
         });
         app.start(port);
     }

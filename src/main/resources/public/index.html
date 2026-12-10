@@ -3,90 +3,198 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamFlix — Recomendador IA</title>
+    <title>StreamFlix — Play</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header class="navbar">
-        <div class="brand">
-            <span class="logo-badge">SF</span>
-            <div>
-                <h1>StreamFlix</h1>
-                <p class="subtitle">Motor Híbrido de Recomendación &amp; Árbol de Decisión</p>
+    <!-- PANTALLA DE LOGIN / REGISTRO -->
+    <div id="authView" class="auth-screen">
+        <div class="auth-box">
+            <div class="auth-brand">
+                <span class="logo-badge">SF</span>
+                <div>
+                    <h1>StreamFlix Play</h1>
+                    <p class="subtitle">Inicia sesión o regístrate para ver películas gratis</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs">
+                <button id="tabLogin" class="tab-btn active">Iniciar sesión</button>
+                <button id="tabRegister" class="tab-btn">Registrarse</button>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <label>Correo o ID de usuario
+                    <input type="text" id="loginEmail" placeholder="Ej: ana1@streamflix.com o 1" required>
+                </label>
+                <label>Contraseña
+                    <input type="password" id="loginPassword" value="1234" required>
+                </label>
+                <p id="loginError" class="form-error hidden"></p>
+                <button type="submit" class="btn-primary full-width">Ingresar</button>
+
+                <div class="quick-demo">
+                    <span>Perfiles de prueba (clave 1234):</span>
+                    <div class="demo-chips">
+                        <button type="button" class="chip-btn" data-id="1">Ana (#1)</button>
+                        <button type="button" class="chip-btn" data-id="23">Carla (#23)</button>
+                        <button type="button" class="chip-btn" data-id="41">Ana 3 (#41)</button>
+                    </div>
+                </div>
+            </form>
+
+            <form id="registerForm" class="auth-form hidden">
+                <label>Nombre completo
+                    <input type="text" id="regName" placeholder="Tu nombre" required>
+                </label>
+                <div class="form-row">
+                    <label>Edad
+                        <input type="number" id="regAge" min="13" max="99" value="25" required>
+                    </label>
+                    <label>País
+                        <input type="text" id="regCountry" value="Perú" required>
+                    </label>
+                </div>
+                <label>Correo electrónico
+                    <input type="email" id="regEmail" placeholder="usuario@correo.com" required>
+                </label>
+                <label>Contraseña
+                    <input type="password" id="regPassword" placeholder="Mínimo 4 caracteres" required>
+                </label>
+
+                <div class="genre-selector">
+                    <span>Géneros favoritos iniciales (opcional):</span>
+                    <div id="genreCheckboxes" class="genre-grid">
+                        <label class="genre-chip"><input type="checkbox" value="ACCION"> Acción</label>
+                        <label class="genre-chip"><input type="checkbox" value="COMEDIA"> Comedia</label>
+                        <label class="genre-chip"><input type="checkbox" value="DRAMA"> Drama</label>
+                        <label class="genre-chip"><input type="checkbox" value="CIENCIA_FICCION"> Ciencia Ficción</label>
+                        <label class="genre-chip"><input type="checkbox" value="TERROR"> Terror</label>
+                        <label class="genre-chip"><input type="checkbox" value="ROMANCE"> Romance</label>
+                        <label class="genre-chip"><input type="checkbox" value="ANIMACION"> Animación</label>
+                        <label class="genre-chip"><input type="checkbox" value="DOCUMENTAL"> Documental</label>
+                    </div>
+                </div>
+
+                <p id="regError" class="form-error hidden"></p>
+                <button type="submit" class="btn-primary full-width">Crear cuenta y entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APLICACIÓN PRINCIPAL -->
+    <div id="appView" class="hidden">
+        <header class="navbar">
+            <div class="nav-left">
+                <div class="brand">
+                    <span class="logo-badge">SF</span>
+                    <h1>StreamFlix Play</h1>
+                </div>
+                <nav class="nav-links">
+                    <a href="#top" class="active">Inicio</a>
+                    <a href="#secPopular">Populares</a>
+                    <a href="#secSuggestions">Para ti</a>
+                    <a href="#secHistory">Volver a ver</a>
+                </nav>
+            </div>
+
+            <div class="search-bar">
+                <input type="search" id="searchInput" placeholder="Buscar en StreamFlix Play...">
+            </div>
+
+            <div class="user-controls">
+                <span id="activeUserBadge" class="user-meta"></span>
+                <button id="logoutBtn" class="btn-outline">Salir</button>
+            </div>
+        </header>
+
+        <!-- HERO BANNER -->
+        <section id="heroBanner" class="hero-banner">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h2 id="heroTitle">Cargando...</h2>
+                <p id="heroMeta" class="hero-meta"></p>
+                <p id="heroDesc" class="hero-desc">Disfruta del título más destacado del catálogo con recomendación personalizada en tiempo real.</p>
+                <div class="hero-actions">
+                    <button id="heroPlayBtn" class="btn-primary">▶ Ver gratis</button>
+                    <button id="heroInfoBtn" class="btn-secondary">Más información</button>
+                </div>
+            </div>
+        </section>
+
+        <main class="container">
+            <!-- Resultados de búsqueda -->
+            <section id="searchSection" class="carousel-section hidden">
+                <div class="section-header">
+                    <h2>Resultados de búsqueda <span id="searchCount" class="tag-collab">0</span></h2>
+                </div>
+                <div id="searchGrid" class="movie-grid"></div>
+            </section>
+
+            <!-- 1. Top 10 películas más populares -->
+            <section id="secPopular" class="carousel-section">
+                <div class="section-header">
+                    <h2>Top 10 películas más populares</h2>
+                </div>
+                <div id="popularRow" class="movie-row top10-row"></div>
+            </section>
+
+            <!-- 2. Sugerencias personalizadas -->
+            <section id="secSuggestions" class="carousel-section">
+                <div class="section-header">
+                    <h2>Sugerencias para ti <span class="tag-content">Basado en tu actividad</span></h2>
+                </div>
+                <div id="suggestionsRow" class="movie-row"></div>
+            </section>
+
+            <!-- 3. Volver a ver -->
+            <section id="secHistory" class="carousel-section hidden">
+                <div class="section-header">
+                    <h2>Volver a ver <span id="historyCount" class="tag-neutral">0</span></h2>
+                </div>
+                <div id="historyRow" class="movie-row"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL REPRODUCTOR COMPLETO -->
+    <div id="playerModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalTitle">Título</h2>
+                    <p id="modalMeta" class="subtitle"></p>
+                </div>
+                <button id="closeModalBtn" class="close-btn">&times;</button>
+            </div>
+
+            <div class="video-wrapper">
+                <video id="fullVideoPlayer" controls playsinline></video>
+            </div>
+
+            <div class="modal-footer">
+                <div class="ai-verdict-box">
+                    <span class="pred-label">Predicción Árbol IA:</span>
+                    <strong id="modalAiVerdict">Evaluando...</strong>
+                    <span id="modalWatchStatus" class="watch-status">Estado: No vista aún</span>
+                </div>
+
+                <div class="rate-box">
+                    <span id="modalUserScoreLabel">Tu puntuación: Sin calificar</span>
+                    <div id="starButtons" class="star-buttons">
+                        <button type="button" data-score="1">1 ★</button>
+                        <button type="button" data-score="2">2 ★</button>
+                        <button type="button" data-score="3">3 ★</button>
+                        <button type="button" data-score="4">4 ★</button>
+                        <button type="button" data-score="5">5 ★</button>
+                    </div>
+                </div>
             </div>
         </div>
+    </div>
 
-        <div class="user-picker">
-            <label for="userSelect">Perfil activo:</label>
-            <select id="userSelect"></select>
-            <span id="userMeta" class="user-meta"></span>
-        </div>
-    </header>
-
-    <main class="container">
-        <!-- Banner Hero + Simulador de Árbol de Decisión -->
-        <section class="hero-panel">
-            <div class="hero-copy">
-                <span class="pill-ai">DecisionTree • maxDepth = 4 (Accuracy 82.8%)</span>
-                <h2>¿Le gustará esta película al usuario?</h2>
-                <p>Selecciona cualquier título del catálogo (visto o no visto) para evaluar la probabilidad de agrado según edad, año, duración, popularidad y afinidad de género.</p>
-                
-                <div class="predict-controls">
-                    <select id="movieSelect"></select>
-                    <button id="predictBtn" class="btn-primary">Evaluar con Árbol</button>
-                </div>
-            </div>
-
-            <div id="predictionCard" class="prediction-card">
-                <div class="pred-header">
-                    <span class="pred-label">Predicción del modelo</span>
-                    <span id="watchedBadge" class="badge hidden">Ya vista</span>
-                </div>
-                <h3 id="predMovieTitle">—</h3>
-                <div class="pred-result">
-                    <span id="predVerdict" class="verdict">—</span>
-                    <span id="predProb" class="prob">—</span>
-                </div>
-                <div class="prob-bar-bg">
-                    <div id="probBarFill" class="prob-bar-fill" style="width: 0%;"></div>
-                </div>
-                <p id="predUserDetail" class="pred-footnote">Selecciona un usuario y una película.</p>
-            </div>
-        </section>
-
-        <!-- Carrusel 1: Filtrado Colaborativo (escala 1.0 - 5.0) -->
-        <section class="carousel-section">
-            <div class="section-header">
-                <div>
-                    <h2>Usuarios como tú <span class="tag-collab">Colaborativo • Escala 1–5 ★</span></h2>
-                    <p class="section-desc">Predicción de puntaje por similitud coseno entre vecinos (k = 10, MAE = 0.572)</p>
-                </div>
-            </div>
-            <div id="collabRow" class="movie-row"></div>
-        </section>
-
-        <!-- Carrusel 2: Basado en Contenido (escala 0.0 - 1.0) -->
-        <section class="carousel-section">
-            <div class="section-header">
-                <div>
-                    <h2>Por tus gustos <span class="tag-content">Contenido • Afinidad 0–100%</span></h2>
-                    <p class="section-desc">Coincidencia directa con los géneros favoritos del historial del usuario</p>
-                </div>
-            </div>
-            <div id="contentRow" class="movie-row"></div>
-        </section>
-
-        <!-- Historial del Usuario -->
-        <section class="carousel-section">
-            <div class="section-header">
-                <div>
-                    <h2>Historial calificado <span id="ratingsCount" class="tag-neutral">0 películas</span></h2>
-                    <p class="section-desc">Películas ya vistas que alimentan el perfil del usuario</p>
-                </div>
-            </div>
-            <div id="historyRow" class="movie-row"></div>
-        </section>
-    </main>
+    <!-- TOAST DE CONFIRMACIÓN -->
+    <div id="toastBanner" class="toast hidden"></div>
 
     <script src="app.js"></script>
 </body>
